@@ -1,0 +1,16 @@
+{
+  "name": "mediaease",
+  "version": "1.0.0",
+  "description": "MediaEase – All-in-One Media Downloader. Downloads media only through official APIs and permitted methods.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "license": "MIT"
+}
