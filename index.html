@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediaEase – All-in-One Media Downloader</title>
+<meta name="description" content="Save images, GIFs and videos from supported platforms using official APIs. Paste a link, preview, pick a quality and download.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff4a1c'/%3E%3Cpath d='M16 7v13m0 0-5-5m5 5 5-5M9 24h14' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#121212,#f5efe9);--muted:light-dark(#5d5d5d,#b6aca4);
+  --line:light-dark(#e6e2de,#2f2622);--card:light-dark(#f7f5f3,#1c1512);--accent:#ff4a1c;--accent-ink:#ffffff;
+  --accent-soft:light-dark(#fff0eb,#2c1510);--ok:light-dark(#137a3a,#5fd38d);--warn:light-dark(#9a5b00,#ffc066);
+  --display:'Sofia Sans Condensed','Arial Narrow',system-ui,sans-serif;--sans:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.05;margin:0;letter-spacing:-.01em}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:24px;min-height:64px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:26px;text-decoration:none}
+.logo svg{flex:none}
+.top nav{margin-inline-start:auto;display:flex;gap:4px;flex-wrap:wrap}
+.top nav a{padding:10px 14px;border-radius:999px;text-decoration:none;font-weight:500;color:var(--muted)}
+.top nav a:hover{color:var(--ink);background:var(--card)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#download" aria-label="MediaEase home">
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#ff4a1c"/><path d="M16 7v13m0 0-5-5m5 5 5-5M9 24h14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      MediaEase
+    </a>
+    <nav aria-label="Main">
+      <a href="#download">Download</a>
+      <a href="#history">History</a>
+      <a href="#platforms">Platforms</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:40px;align-items:center;padding-block:clamp(40px,7vw,88px)}
+.hero h1{font-size:clamp(40px,6.4vw,76px);max-width:13ch}
+.hero .sub{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:48ch;margin:18px 0 32px}
+.box{background:var(--bg);border:2px solid var(--ink);border-radius:20px;padding:10px;display:grid;gap:10px;box-shadow:8px 8px 0 var(--ink)}
+.field{display:flex;align-items:center;gap:10px;padding:0 6px 0 14px;min-height:64px}
+.field .plat{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--card);color:var(--muted);transition:background .2s,color .2s}
+.field input{flex:1;border:0;background:transparent;font-size:18px;min-height:56px;outline:none}
+.field input::placeholder{color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:18px;padding:0 28px;margin-inline-start:auto}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn svg{flex:none}
+.hint{min-height:24px;margin:14px 2px 0;font-size:15px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.hint.bad{color:var(--accent)}
+.hint.good{color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:500;color:var(--muted);transition:all .2s}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.art{position:relative;align-self:stretch;min-height:360px}
+.slab{position:absolute;inset:-120px -40vw -120px 0;background:var(--accent);border-radius:44px 0 0 44px}
+.stack{position:absolute;inset:0;display:grid;place-items:center}
+.tile{position:absolute;width:min(62%,240px);aspect-ratio:4/5;border-radius:18px;background:var(--bg);border:2px solid var(--ink);display:grid;place-items:center;box-shadow:6px 6px 0 var(--ink)}
+.tile:nth-child(1){transform:translate(-34%,-14%) rotate(-9deg)}
+.tile:nth-child(2){transform:translate(30%,-4%) rotate(7deg)}
+.tile:nth-child(3){transform:translate(-2%,18%) rotate(-2deg)}
+.tile span{font-family:var(--display);font-size:22px}
+.tile svg{width:46%;height:auto}
+@media (max-width:860px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .art{min-height:240px;order:-1}
+  .slab{inset:-60px -40vw 0 -40vw;border-radius:0}
+  .tile{width:min(36%,170px)}
+  .btn.primary{margin-inline-start:0;flex:1 1 100%}
+}
+</style>
+<section class="hero" id="download" aria-labelledby="h1">
+  <div class="wrap">
+    <div>
+      <h1 id="h1">Download Your Favourite Media in Seconds</h1>
+      <p class="sub">One simple tool for saving images and videos from supported social platforms.</p>
+
+      <form class="box" id="form" novalidate>
+        <label class="field">
+          <span class="plat" id="platIcon" aria-hidden="true"></span>
+          <span class="sr">Media link</span>
+          <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+                 placeholder="Paste your Pinterest, Instagram, or Facebook link here...">
+        </label>
+        <div class="row">
+          <button type="button" class="btn" id="paste">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>
+            Paste from Clipboard
+          </button>
+          <button type="button" class="btn" id="clear">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            Clear
+          </button>
+          <button type="submit" class="btn primary" id="go">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
+            <span>Download</span>
+          </button>
+        </div>
+      </form>
+      <p class="hint" id="hint" role="status" aria-live="polite">Paste a link and press Download – that’s it.</p>
+      <div class="chips" id="chips" aria-label="Detected platform"></div>
+    </div>
+
+    <div class="art" aria-hidden="true">
+      <div class="slab"></div>
+      <div class="stack">
+        <div class="tile"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="6" y="9" width="36" height="30" rx="4"/><circle cx="17" cy="19" r="4"/><path d="m6 34 11-10 9 8 6-5 10 9"/></svg></div>
+        <div class="tile"><span>GIF</span></div>
+        <div class="tile"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#ff4a1c"/><path d="M20 16v16l13-8z" fill="#fff"/></svg></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.results{padding-block:48px;border-bottom:1px solid var(--line)}
+.results[hidden]{display:none}
+.rhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.rhead h2{font-size:clamp(30px,4vw,44px)}
+.rhead p{margin:6px 0 0;color:var(--muted)}
+.credit{margin:8px 0 0;font-size:15px;padding:10px 14px;border-radius:12px;background:var(--accent-soft);display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:24px}
+.card{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.media{position:relative;aspect-ratio:4/3;background:light-dark(#ece8e4,#0b0807);display:grid;place-items:center}
+.media img,.media video{width:100%;height:100%;object-fit:contain;display:block}
+.badge{position:absolute;top:12px;left:12px;padding:4px 10px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600}
+.dur{position:absolute;bottom:12px;right:12px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff;font-size:13px;font-variant-numeric:tabular-nums}
+.playbtn{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.noprev{color:var(--muted);display:grid;justify-items:center;gap:8px;font-size:14px}
+.body{padding:18px 20px 20px;display:grid;gap:14px;flex:1;align-content:start}
+.body h3{font-family:var(--sans);font-weight:600;font-size:18px;line-height:1.35}
+.meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0;font-size:15px}
+.meta dt{color:var(--muted)}
+.meta dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums}
+.pick{display:grid;gap:6px}
+.pick label{font-size:14px;color:var(--muted)}
+.qual{display:flex;flex-wrap:wrap;gap:6px}
+.qual button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:15px}
+.qual button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dl{margin-top:auto;width:100%;font-size:17px}
+.errbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;padding:24px;border-radius:20px;border:2px solid var(--accent);background:var(--accent-soft);max-width:760px}
+.errbox h3{font-family:var(--sans);font-size:19px;font-weight:700;margin-bottom:4px}
+.errbox p{margin:0}
+.skel{height:420px;border-radius:20px;background:linear-gradient(90deg,var(--card) 0%,var(--line) 50%,var(--card) 100%);background-size:200% 100%;animation:sh 1.2s infinite linear}
+@keyframes sh{to{background-position:-200% 0}}
+</style>
+<section class="results" id="results" hidden aria-live="polite" aria-busy="false">
+  <div class="wrap" id="resultsInner"></div>
+</section>
+
+<style>
+.hist{padding-block:56px;border-bottom:1px solid var(--line)}
+.hist .rhead h2{font-size:clamp(30px,4vw,44px)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools input{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px;width:min(260px,100%)}
+.hlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.hrow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.hthumb{width:64px;height:64px;border-radius:12px;background:var(--card);overflow:hidden;display:grid;place-items:center;color:var(--muted)}
+.hthumb img{width:100%;height:100%;object-fit:cover}
+.hname{font-weight:600;overflow-wrap:anywhere}
+.hsub{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
+.hsub a{color:inherit}
+.hact{display:flex;gap:6px}
+.hact .btn{min-height:44px;padding:0 14px;font-size:15px}
+.hmsg{font-size:14px;color:var(--accent);grid-column:2/-1}
+.empty{padding:40px 24px;border:2px dashed var(--line);border-radius:20px;text-align:center;color:var(--muted)}
+@media (max-width:600px){.hrow{grid-template-columns:52px minmax(0,1fr)}.hthumb{width:52px;height:52px}.hact{grid-column:1/-1}.hact .btn{flex:1}}
+</style>
+<section class="hist" id="history" aria-labelledby="hh">
+  <div class="wrap">
+    <div class="rhead">
+      <div>
+        <h2 id="hh">Download history</h2>
+        <p id="hcount">Files you download appear here. History stays in this browser only.</p>
+      </div>
+      <div class="tools">
+        <label class="sr" for="hsearch">Search history</label>
+        <input id="hsearch" type="search" placeholder="Search history">
+        <button class="btn" id="hclear" type="button">Clear all</button>
+      </div>
+    </div>
+    <ul class="hlist" id="hlist"></ul>
+  </div>
+</section>
+
+<style>
+.plats{padding-block:56px;background:var(--ink);color:var(--bg)}
+.plats h2{font-size:clamp(30px,4vw,44px)}
+.plats .lead{color:light-dark(#c9c2bc,#5b524c);max-width:62ch;margin:10px 0 28px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.pcard{border:1px solid light-dark(#3a3a3a,#d8d0c9);border-radius:18px;padding:20px;display:grid;gap:10px;align-content:start}
+.ptop{display:flex;align-items:center;gap:12px}
+.pico{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none}
+.pcard h3{font-family:var(--sans);font-size:18px;font-weight:700}
+.status{flex:none;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;margin-inline-start:auto;white-space:nowrap}
+.status.ready{background:#5fd38d;color:#08210f}
+.status.setup{background:#ffc066;color:#2b1800}
+.pcard p{margin:0;font-size:15px;color:light-dark(#c9c2bc,#5b524c)}
+.rules{margin-top:32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;font-size:15px}
+.rules div{border-top:3px solid var(--accent);padding-top:12px}
+.rules b{display:block;margin-bottom:4px}
+.rules span{color:light-dark(#c9c2bc,#5b524c)}
+</style>
+<section class="plats" id="platforms" aria-labelledby="ph">
+  <div class="wrap">
+    <h2 id="ph">Supported platforms</h2>
+    <p class="lead">MediaEase only downloads through official APIs and permitted methods. When a platform doesn’t allow a download, you’ll be told why, never shown a fake button.</p>
+    <div class="pgrid" id="pgrid"></div>
+    <div class="rules">
+      <div><b>Your content, or permitted content</b><span>Download what you own, have permission to use, or is openly licensed.</span></div>
+      <div><b>No bypassing</b><span>Private accounts, sign-ins, DRM and other protections are always respected.</span></div>
+      <div><b>Credit creators</b><span>Licences and authors are shown when the source provides them.</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.foot{padding-block:28px;font-size:14px;color:var(--muted)}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:500;transition:transform .25s;z-index:10;max-width:calc(100vw - 32px)}
+.toast.show{transform:translate(-50%,0)}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <span>© MediaEase. Respect creators: only download media you have the right to use.</span>
+    <span>Not affiliated with Pinterest, Meta, Vimeo or Wikimedia.</span>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+  // ---------- platform catalogue (client-side detection mirrors the server) ----------
+  const PLATFORMS = {
+    pinterest: { name: 'Pinterest', color: '#e60023', test: h => /(^|\.)pinterest\.[a-z.]{2,}$/.test(h) || /(^|\.)pin\.it$/.test(h),
+      icon: '<svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.2-2 0-2.9l1.3-5.5s-.3-.6-.3-1.6c0-1.5.9-2.6 2-2.6.9 0 1.4.7 1.4 1.5 0 .9-.6 2.3-.9 3.6-.3 1.1.5 2 1.6 2 1.9 0 3.4-2 3.4-5 0-2.6-1.9-4.4-4.5-4.4-3.1 0-4.9 2.3-4.9 4.7 0 .9.4 1.9.8 2.5.1.1.1.2.1.3l-.3 1.3c0 .2-.2.3-.4.2-1.4-.6-2.2-2.7-2.2-4.3 0-3.5 2.5-6.7 7.3-6.7 3.8 0 6.8 2.7 6.8 6.4 0 3.8-2.4 6.9-5.8 6.9-1.1 0-2.2-.6-2.5-1.3l-.7 2.6c-.2 1-.9 2.2-1.4 2.9A10 10 0 1 0 12 2z"/></svg>' },
+    instagram: { name: 'Instagram', color: '#d6249f', test: h => /(^|\.)(instagram\.com|instagr\.am)$/.test(h),
+      icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>' },
+    facebook: { name: 'Facebook', color: '#1877f2', test: h => /(^|\.)(facebook\.com|fb\.com|fb\.watch)$/.test(h),
+      icon: '<svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M14 8V6.5c0-.7.2-1.2 1.3-1.2H17V2.2A22 22 0 0 0 14.6 2C12.3 2 10.8 3.4 10.8 6v2H8.2v3.4h2.6V22H14V11.4h2.7l.4-3.4z"/></svg>' },
+    vimeo: { name: 'Vimeo', color: '#17d5ff', test: h => /(^|\.)vimeo\.com$/.test(h),
+      icon: '<svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M22 7.4c-.1 2-1.5 4.6-4.1 8-2.7 3.5-5 5.2-6.9 5.2-1.2 0-2.1-1.1-2.9-3.2L6.5 11.7c-.6-2.1-1.2-3.2-1.9-3.2-.1 0-.6.3-1.5.9l-.9-1.1 2.8-2.5c1.3-1.1 2.2-1.7 2.8-1.7 1.5-.1 2.4.9 2.8 3.1.4 2.4.6 3.9.8 4.5.4 1.9.9 2.9 1.4 2.9.4 0 1-.6 1.8-1.9.8-1.3 1.2-2.2 1.3-2.9.1-1.1-.3-1.6-1.3-1.6-.5 0-.9.1-1.4.3.9-3 2.7-4.5 5.3-4.4 1.9.1 2.8 1.3 2.7 3.6z"/></svg>' },
+    wikimedia: { name: 'Wikimedia Commons', color: '#339966', test: h => /(^|\.)(wikimedia\.org|wikipedia\.org)$/.test(h),
+      icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>' },
+    unsupported: { name: 'Not supported', color: '#777', test: h => /(^|\.)(youtube\.com|youtu\.be|tiktok\.com|twitter\.com|x\.com|snapchat\.com|threads\.(net|com)|linkedin\.com)$/.test(h),
+      icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>' },
+    direct: { name: 'Direct file link', color: '#121212', test: () => true,
+      icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>' },
+  };
+  const CHIP_ORDER = ['pinterest', 'instagram', 'facebook', 'vimeo', 'wikimedia', 'direct'];
+  const KIND_LABEL = { image: 'Image', gif: 'GIF', video: 'Video', audio: 'Audio' };
+  const ERR_TITLE = {
+    INVALID_URL: 'That link doesn’t look right', UNSUPPORTED: 'This link isn’t supported',
+    NOT_CONFIGURED: 'This platform isn’t set up yet', NOT_PERMITTED: 'Download not permitted',
+    NOT_FOUND: 'Media not found', RATE_LIMITED: 'Slow down a little', UPSTREAM: 'The platform didn’t respond',
+    EXPIRED: 'Link expired', SERVER: 'Something went wrong', NETWORK: 'Can’t reach MediaEase',
+  };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const urlInput = $('url'), hint = $('hint'), go = $('go'), results = $('results'), inner = $('resultsInner');
+
+  // ---------- helpers ----------
+  function detect(text) {
+    const raw = String(text || '').trim();
+    if (!raw) return null;
+    let u;
+    try { u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : 'https://' + raw); } catch { return { bad: true }; }
+    if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) return { bad: true };
+    const h = u.hostname.toLowerCase();
+    const id = Object.keys(PLATFORMS).find(k => PLATFORMS[k].test(h));
+    return { id, url: u };
+  }
+  function fmtSize(b) {
+    if (!b) return 'Unknown';
+    const u = ['B', 'KB', 'MB', 'GB']; let i = 0; let n = b;
+    while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+    return `${n.toFixed(n < 10 && i ? 1 : 0)} ${u[i]}`;
+  }
+  function fmtDur(s) {
+    if (!s) return '';
+    s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+    return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(sec).padStart(2, '0');
+  }
+  function fmtRes(f) { return f.width && f.height ? `${f.width} × ${f.height}` : f.height ? `${f.height}p` : 'Original'; }
+  function fmtDate(ts) { return new Date(ts).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }); }
+  let toastTimer;
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ---------- live detection ----------
+  $('chips').innerHTML = CHIP_ORDER.map(k => `<span class="chip" data-p="${k}">${PLATFORMS[k].icon}${esc(PLATFORMS[k].name === 'Direct file link' ? 'File links' : PLATFORMS[k].name)}</span>`).join('')
+    + '<span class="chip" data-p="more">+ more where permitted</span>';
+
+  function onInput() {
+    const d = detect(urlInput.value);
+    const icon = $('platIcon');
+    document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', !!d && c.dataset.p === d.id));
+    if (!d) {
+      icon.innerHTML = ''; icon.style.background = ''; icon.style.color = '';
+      hint.className = 'hint'; hint.textContent = 'Paste a link and press Download – that’s it.'; return;
+    }
+    if (d.bad) {
+      icon.innerHTML = '!'; icon.style.background = 'var(--accent)'; icon.style.color = '#fff';
+      hint.className = 'hint bad'; hint.textContent = 'That doesn’t look like a web link yet.'; return;
+    }
+    const p = PLATFORMS[d.id];
+    icon.innerHTML = p.icon; icon.style.background = p.color; icon.style.color = '#fff';
+    if (d.id === 'unsupported') { hint.className = 'hint bad'; hint.textContent = 'This platform doesn’t allow downloads through an official method.'; return; }
+    hint.className = 'hint good';
+    hint.textContent = d.id === 'direct' ? 'Looks like a web link – MediaEase will check whether it’s a media file.' : `${p.name} link detected.`;
+  }
+  urlInput.addEventListener('input', onInput);
+
+  $('paste').addEventListener('click', async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text.trim()) { toast('Your clipboard is empty.'); return; }
+      urlInput.value = text.trim(); onInput(); urlInput.focus();
+    } catch {
+      urlInput.focus();
+      toast('Clipboard access was blocked – press Ctrl+V (or ⌘V) to paste.');
+    }
+  });
+  $('clear').addEventListener('click', () => {
+    urlInput.value = ''; onInput(); results.hidden = true; inner.innerHTML = ''; urlInput.focus();
+  });
+
+  // ---------- API ----------
+  async function resolve(url) {
+    let res;
+    try {
+      res = await fetch('/api/resolve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+    } catch {
+      throw { code: 'NETWORK', message: 'Check your internet connection, then try again.' };
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw data.error || { code: 'SERVER', message: 'Unexpected response from the server.' };
+    return data;
+  }
+
+  // ---------- results ----------
+  let current = null;            // last resolved response
+  const choice = new Map();      // item index -> chosen format index
+
+  function renderLoading() {
+    results.hidden = false; results.setAttribute('aria-busy', 'true');
+    inner.innerHTML = '<div class="rhead"><div><h2>Finding your media…</h2><p>Checking the link with the platform.</p></div></div><div class="grid"><div class="skel"></div></div>';
+  }
+
+  function renderError(err) {
+    results.hidden = false; results.setAttribute('aria-busy', 'false');
+    inner.innerHTML = `<div class="errbox" role="alert">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ff4a1c" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></svg>
+      <div><h3>${esc(ERR_TITLE[err.code] || 'Couldn’t get this media')}</h3><p>${esc(err.message)}</p></div></div>`;
+  }
+
+  function mediaBlock(item, f) {
+    const badge = `<span class="badge">${esc(KIND_LABEL[item.kind] || 'Media')}</span>`;
+    const dur = item.duration ? `<span class="dur">${fmtDur(item.duration)}</span>` : '';
+    if (item.kind === 'video') {
+      return item.thumbnail
+        ? `<img src="${esc(item.thumbnail)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${badge}${dur}<button class="playbtn" type="button" data-play="${item.index}" aria-label="Play preview"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg></button>`
+        : `<video controls preload="metadata" src="${esc(f.preview)}"></video>${badge}`;
+    }
+    if (item.kind === 'audio') {
+      return `<div class="noprev"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><audio controls preload="none" src="${esc(f.preview)}"></audio></div>${badge}`;
+    }
+    return (item.thumbnail ? `<img src="${esc(item.thumbnail)}" alt="Preview of ${esc(item.title)}" loading="lazy" onerror="this.style.visibility='hidden'">` : '<div class="noprev">No preview available</div>') + badge;
+  }
+
+  function cardHtml(item) {
+    const fi = choice.get(item.index) ?? 0;
+    const f = item.formats[fi];
+    const many = item.formats.length > 1;
+    return `<article class="card" data-item="${item.index}">
+      <div class="media">${mediaBlock(item, f)}</div>
+      <div class="body">
+        <h3>${esc(item.title)}</h3>
+        <dl class="meta">
+          <dt>Platform</dt><dd>${esc(current.platform.name)}</dd>
+          <dt>Type</dt><dd>${esc(KIND_LABEL[item.kind] || 'Media')}</dd>
+          <dt>Resolution</dt><dd>${esc(fmtRes(f))}</dd>
+          <dt>Format</dt><dd>${esc(f.ext.toUpperCase())}</dd>
+          <dt>File size</dt><dd>${esc(fmtSize(f.size))}${f.size ? '' : ' (shown after download)'}</dd>
+        </dl>
+        ${many ? `<div class="pick"><label id="q${item.index}">Quality</label><div class="qual" role="group" aria-labelledby="q${item.index}">
+          ${item.formats.map((x, i) => `<button type="button" data-q="${item.index}:${i}" aria-pressed="${i === fi}">${esc(x.label)}</button>`).join('')}</div></div>` : ''}
+        <a class="btn primary dl" href="${esc(f.download)}" download="${esc(f.fileName)}" data-dl="${item.index}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
+          Download ${esc(f.ext.toUpperCase())}${f.size ? ' · ' + esc(fmtSize(f.size)) : ''}
+        </a>
+      </div>
+    </article>`;
+  }
+
+  function renderResults() {
+    const d = current;
+    results.hidden = false; results.setAttribute('aria-busy', 'false');
+    const n = d.items.length;
+    const credit = d.license || d.author
+      ? `<p class="credit">${d.license ? 'Licence: <b>' + esc(d.license) + '</b>' : ''}${d.license && d.author ? ' · ' : ''}${d.author ? 'By ' + esc(d.author) : ''}${d.license ? ' – please credit the author when you reuse it.' : ''}</p>` : '';
+    inner.innerHTML = `<div class="rhead"><div><h2>${n > 1 ? `${n} files ready` : 'Ready to download'}</h2>
+      <p>${esc(d.platform.name)} · ${esc(d.title)}</p>${credit}</div>
+      <a class="btn" href="${esc(d.sourceUrl)}" target="_blank" rel="noopener noreferrer">Open original</a></div>
+      <div class="grid">${d.items.map(cardHtml).join('')}</div>`;
+  }
+
+  inner.addEventListener('click', e => {
+    const q = e.target.closest('[data-q]');
+    if (q) {
+      const [item, fi] = q.dataset.q.split(':').map(Number);
+      choice.set(item, fi);
+      const card = inner.querySelector(`[data-item="${item}"]`);
+      card.outerHTML = cardHtml(current.items[item]);
+      inner.querySelector(`[data-q="${item}:${fi}"]`)?.focus();
+      return;
+    }
+    const play = e.target.closest('[data-play]');
+    if (play) {
+      const item = current.items[Number(play.dataset.play)];
+      const f = item.formats[choice.get(item.index) ?? 0];
+      const box = play.closest('.media');
+      box.innerHTML = `<video controls autoplay playsinline poster="${esc(item.thumbnail)}" src="${esc(f.preview)}"></video><span class="badge">Video</span>`;
+      return;
+    }
+    const dl = e.target.closest('[data-dl]');
+    if (dl) {
+      const item = current.items[Number(dl.dataset.dl)];
+      const f = item.formats[choice.get(item.index) ?? 0];
+      addHistory({ sourceUrl: current.sourceUrl, platform: current.platform.id, item: item.index, label: f.label,
+        fileName: f.fileName, kind: item.kind, thumb: item.thumbnail, title: item.title, size: f.size });
+      toast(`Downloading ${f.fileName}`);
+    }
+  });
+
+  async function run(url) {
+    const d = detect(url);
+    if (!d) { hint.className = 'hint bad'; hint.textContent = 'Paste a link first.'; urlInput.focus(); return; }
+    if (d.bad) { renderError({ code: 'INVALID_URL', message: 'That doesn’t look like a valid link. Copy the full address, starting with https://' }); return; }
+    go.disabled = true; go.querySelector('span').textContent = 'Checking…';
+    renderLoading();
+    try {
+      current = await resolve(url);
+      choice.clear();
+      renderResults();
+    } catch (err) {
+      renderError(err);
+    } finally {
+      go.disabled = false; go.querySelector('span').textContent = 'Download';
+      results.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+  $('form').addEventListener('submit', e => { e.preventDefault(); run(urlInput.value); });
+
+  // ---------- history ----------
+  const KEY = 'mediaease.history.v1';
+  let history = [];
+  try { history = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(history)) history = []; } catch { history = []; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(history.slice(0, 200))); } catch { /* storage unavailable */ } };
+  const rowMsg = new Map();
+
+  function addHistory(entry) {
+    history.unshift({ ...entry, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: Date.now() });
+    save(); renderHistory();
+  }
+
+  function renderHistory() {
+    const q = $('hsearch').value.trim().toLowerCase();
+    const list = history.filter(h => !q || `${h.fileName} ${h.title} ${h.platform}`.toLowerCase().includes(q));
+    $('hcount').textContent = history.length
+      ? `${history.length} download${history.length === 1 ? '' : 's'}. History stays in this browser only.`
+      : 'Files you download appear here. History stays in this browser only.';
+    $('hclear').hidden = !history.length;
+    if (!list.length) {
+      $('hlist').innerHTML = `<li class="empty">${history.length ? 'No downloads match your search.' : 'No downloads yet. Paste a link above to get started.'}</li>`;
+      return;
+    }
+    $('hlist').innerHTML = list.map(h => {
+      const p = PLATFORMS[h.platform] || PLATFORMS.direct;
+      const msg = rowMsg.get(h.id);
+      return `<li class="hrow" data-h="${esc(h.id)}">
+        <div class="hthumb">${h.thumb ? `<img src="${esc(h.thumb)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${p.icon}</div>
+        <div><div class="hname">${esc(h.fileName)}</div>
+          <div class="hsub"><span>${esc(p.name)}</span><span>${esc(KIND_LABEL[h.kind] || 'Media')} · ${esc(h.label)}</span><time datetime="${new Date(h.date).toISOString()}">${esc(fmtDate(h.date))}</time>
+          <a href="${esc(h.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source</a></div></div>
+        <div class="hact">
+          <button class="btn" type="button" data-again="${esc(h.id)}">Download again</button>
+          <button class="btn" type="button" data-remove="${esc(h.id)}" aria-label="Remove ${esc(h.fileName)} from history">Remove</button>
+        </div>
+        ${msg ? `<div class="hmsg">${esc(msg)}</div>` : ''}
+      </li>`;
+    }).join('');
+  }
+
+  $('hlist').addEventListener('click', async e => {
+    const rm = e.target.closest('[data-remove]');
+    if (rm) {
+      history = history.filter(h => h.id !== rm.dataset.remove); save(); renderHistory(); toast('Removed from history'); return;
+    }
+    const again = e.target.closest('[data-again]');
+    if (!again) return;
+    const h = history.find(x => x.id === again.dataset.again);
+    again.disabled = true; again.textContent = 'Checking…';
+    try {
+      const data = await resolve(h.sourceUrl);
+      const item = data.items[h.item] || data.items[0];
+      const f = item.formats.find(x => x.label === h.label) || item.formats[0];
+      const a = document.createElement('a');
+      a.href = f.download; a.download = f.fileName; document.body.append(a); a.click(); a.remove();
+      rowMsg.delete(h.id);
+      addHistory({ ...h, id: undefined, date: undefined, fileName: f.fileName, label: f.label, thumb: item.thumbnail, size: f.size });
+      toast(`Downloading ${f.fileName}`);
+    } catch (err) {
+      rowMsg.set(h.id, `Couldn’t download again: ${err.message}`);
+      renderHistory();
+    }
+  });
+
+  let clearArmed = false;
+  $('hclear').addEventListener('click', () => {
+    const b = $('hclear');
+    if (!clearArmed) { clearArmed = true; b.textContent = 'Tap again to clear'; setTimeout(() => { clearArmed = false; b.textContent = 'Clear all'; }, 3000); return; }
+    history = []; save(); rowMsg.clear(); clearArmed = false; b.textContent = 'Clear all'; renderHistory(); toast('History cleared');
+  });
+  $('hsearch').addEventListener('input', renderHistory);
+  renderHistory();
+
+  // ---------- supported platforms ----------
+  (async () => {
+    let list = [];
+    try { list = (await (await fetch('/api/providers')).json()).providers || []; } catch { /* offline */ }
+    $('pgrid').innerHTML = list.map(p => {
+      const meta = PLATFORMS[p.id] || PLATFORMS.direct;
+      return `<div class="pcard"><div class="ptop"><span class="pico" style="background:${meta.color};color:#fff">${meta.icon}</span>
+        <h3>${esc(p.name)}</h3><span class="status ${p.configured ? 'ready' : 'setup'}">${p.configured ? 'Ready' : 'Needs setup'}</span></div>
+        <p>${esc((p.kinds || []).join(' · '))}</p>${p.configured ? '' : `<p>${esc(p.setup)}</p>`}</div>`;
+    }).join('') || '<p>Platform list unavailable.</p>';
+  })();
+
+  // Pre-fill from ?url= (handy for a browser bookmarklet) and focus the field.
+  const pre = new URLSearchParams(location.search).get('url');
+  if (pre) { urlInput.value = pre; onInput(); run(pre); } else { urlInput.focus({ preventScroll: true }); }
+}
+</script>
+</body>
+</html>
